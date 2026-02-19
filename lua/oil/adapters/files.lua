@@ -6,6 +6,7 @@ local fs = require("oil.fs")
 local git = require("oil.git")
 local log = require("oil.log")
 local permissions = require("oil.adapters.files.permissions")
+local usergroup = require("oil.adapters.files.usergroup")
 local util = require("oil.util")
 local uv = vim.uv or vim.loop
 
@@ -135,11 +136,64 @@ if not fs.is_windows then
           return callback(err)
         end
         assert(stat)
-        -- We are only changing the lower 12 bits of the mode
         local mask = bit.bnot(bit.lshift(1, 12) - 1)
         local old_mode = bit.band(stat.mode, mask)
         uv.fs_chmod(path, bit.bor(old_mode, action.value), callback)
       end)
+    end,
+  }
+
+  file_columns.user = {
+    require_stat = true,
+
+    render = function(entry, conf)
+      local meta = entry[FIELD_META]
+      local stat = meta and meta.stat
+      if not stat then
+        return columns.EMPTY
+      end
+      return usergroup.get_username(stat.uid)
+    end,
+
+    parse = function(line, conf)
+      return line:match("^(%S+)%s+(.*)$")
+    end,
+
+    get_sort_value = function(entry)
+      local meta = entry[FIELD_META]
+      local stat = meta and meta.stat
+      if stat then
+        return stat.uid
+      else
+        return 0
+      end
+    end,
+  }
+
+  file_columns.group = {
+    require_stat = true,
+
+    render = function(entry, conf)
+      local meta = entry[FIELD_META]
+      local stat = meta and meta.stat
+      if not stat then
+        return columns.EMPTY
+      end
+      return usergroup.get_groupname(stat.gid)
+    end,
+
+    parse = function(line, conf)
+      return line:match("^(%S+)%s+(.*)$")
+    end,
+
+    get_sort_value = function(entry)
+      local meta = entry[FIELD_META]
+      local stat = meta and meta.stat
+      if stat then
+        return stat.gid
+      else
+        return 0
+      end
     end,
   }
 end

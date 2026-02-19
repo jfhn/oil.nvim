@@ -503,6 +503,26 @@ birthtime                                                       *column-birthtim
       {align}     `"left"|"center"|"right"` Text alignment within the column
       {format}    `string` Format string (see :help strftime)
 
+user                                                                *column-user*
+    Adapters: files
+    Sortable: this column can be used in view_props.sort
+    The owner (user) of the file
+
+    Parameters:
+      {highlight} `string|fun(value: string): string` Highlight group, or
+                  function that returns a highlight group
+      {align}     `"left"|"center"|"right"` Text alignment within the column
+
+group                                                              *column-group*
+    Adapters: files
+    Sortable: this column can be used in view_props.sort
+    The group owner of the file
+
+    Parameters:
+      {highlight} `string|fun(value: string): string` Highlight group, or
+                  function that returns a highlight group
+      {align}     `"left"|"center"|"right"` Text alignment within the column
+
 --------------------------------------------------------------------------------
 ACTIONS                                                              *oil-actions*
 
