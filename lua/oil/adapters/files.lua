@@ -120,7 +120,11 @@ if not fs.is_windows then
       if not strval then
         return
       end
-      return permissions.parse(strval:sub(2))
+      local mode = permissions.parse(strval:sub(2))
+      if not mode then
+        return
+      end
+      return mode, rem
     end,
 
     compare = function(entry, parsed_value)
