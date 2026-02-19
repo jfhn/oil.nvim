@@ -87,6 +87,19 @@ file_columns.size = {
   end,
 }
 
+local function get_type_char(entry_type)
+  local type_chars = {
+    directory = "d",
+    file = "-",
+    link = "l",
+    socket = "s",
+    ["fifo"] = "p",
+    ["char"] = "c",
+    ["block"] = "b",
+  }
+  return type_chars[entry_type] or "-"
+end
+
 -- TODO support file permissions on windows
 if not fs.is_windows then
   file_columns.permissions = {
@@ -98,11 +111,16 @@ if not fs.is_windows then
       if not stat then
         return columns.EMPTY
       end
-      return permissions.mode_to_str(stat.mode)
+      local type_char = get_type_char(entry[FIELD_TYPE])
+      return type_char .. permissions.mode_to_str(stat.mode)
     end,
 
     parse = function(line, conf)
-      return permissions.parse(line)
+      local strval, rem = line:match("^([dlsSpbc%-][r%-][w%-][xsS%-][r%-][w%-][xsS%-][r%-][w%-][xtT%-])%s*(.*)$")
+      if not strval then
+        return
+      end
+      return permissions.parse(strval:sub(2))
     end,
 
     compare = function(entry, parsed_value)
